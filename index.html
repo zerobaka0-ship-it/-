@@ -111,7 +111,7 @@ footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
  </select>
 </div>
 <div class="toolbar">
- <button class="primary" id="shareAll" style="flex:1">🖼 全部のせ画像で投稿</button>
+ <button class="primary" id="shareAll" style="flex:1">🖼 投稿</button>
 </div>
 <div id="items"></div>
 
@@ -455,7 +455,7 @@ async function makeAllImage(list){
  ctx.fillStyle="#634532";ctx.fillRect(0,0,1080,170);
  ctx.fillStyle="white";ctx.textAlign="left";ctx.textBaseline="alphabetic";
  ctx.font=`700 52px ${SHARE_FONT}`;
- ctx.fillText("🍡 もなか図鑑 全部のせ",50,76);
+ ctx.fillText("もなか図鑑",50,76);
  ctx.fillStyle="#f0dfcf";
  ctx.font=`400 34px ${SHARE_FONT}`;
  const prefCount=new Set(list.map(r=>r.pref)).size;
@@ -525,7 +525,7 @@ async function shareAll(){
    (PREF_ORDER.get(a.pref)||99)-(PREF_ORDER.get(b.pref)||99)||compareKana(a,b));
   const blob=await makeAllImage(list);
   openSharePreview(blob,"monaka-zukan-all.png",
-   `もなか図鑑 全部のせ（${list.length}商品） #もなか図鑑`,"投稿用画像（全部のせ）");
+   `もなか図鑑（${list.length}商品） #もなか図鑑`,"投稿用画像");
  }catch(e){alert("画像を作成できませんでした。")}
 }
 $("shareAll").onclick=shareAll;
