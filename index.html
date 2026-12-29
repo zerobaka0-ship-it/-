@@ -635,7 +635,7 @@ $("importFile").onchange=async e=>{
  finally{e.target.value=""}
 };
 if("serviceWorker" in navigator){
- window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 }
 
 function showView(view,remember=true){
