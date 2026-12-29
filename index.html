@@ -51,6 +51,28 @@ dialog{border:0;border-radius:17px;width:calc(100% - 24px);max-width:560px;max-h
 dialog::backdrop{background:#24180dcc}
 .dialog-actions{display:flex;gap:8px;margin-top:16px}
 .dialog-actions button{flex:1}
+.reading{font-size:12px;color:#96836f;font-weight:400;margin-left:6px}
+.counter{margin-bottom:18px}
+.counter h2{margin-top:0}
+.counter-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.counter-card{border-radius:12px;padding:12px}
+.counter-card.choco{background:#fff0e8}
+.counter-card.vanilla{background:#fff8d9}
+.counter-card h3{font-size:14px;margin:0 0 6px}
+.counter-count{font-size:28px;font-weight:700;margin:4px 0 10px}
+.counter-count small{font-size:12px;font-weight:400;color:#78695b}
+.counter-actions{display:flex;gap:6px}
+.counter-actions button{flex:1;padding:9px 4px}
+.counter-total{margin:12px 0 0;font-size:14px}
+@media(max-width:480px){.counter-grid{grid-template-columns:1fr}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#efe3d3;padding:6px;border-radius:13px;margin-bottom:18px;position:sticky;top:10px;z-index:10;box-shadow:0 2px 10px #6345321f}
+.tab{border:0;background:transparent;padding:11px 6px;border-radius:9px;font-weight:700;color:#6b5847}
+.tab[aria-selected="true"]{background:white;color:var(--brown);box-shadow:0 1px 5px #63453226}
+[hidden]{display:none!important}
+#view-counter .counter{margin-bottom:12px}
+#view-counter .counter-count{font-size:40px}
+.item .actions .primary{padding:10px 4px}
+#sharePreview{width:100%;border:1px solid var(--line);border-radius:12px;background:white}
 footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
 </style>
 </head>
@@ -60,6 +82,11 @@ footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
 <p>全国のもなか、食べ歩き記録。</p>
 </header>
 <main>
+<nav class="tabs" role="tablist" aria-label="表示切り替え">
+ <button type="button" class="tab" id="tab-zukan" role="tab" aria-selected="true" aria-controls="view-zukan" data-view="zukan">📖 もなか図鑑</button>
+ <button type="button" class="tab" id="tab-counter" role="tab" aria-selected="false" aria-controls="view-counter" data-view="counter">🍦 ジャンボカウンター</button>
+</nav>
+<section id="view-zukan" role="tabpanel" aria-labelledby="tab-zukan">
 <div class="stats">
  <div class="stat"><span>登録した商品</span><strong id="total">0</strong></div>
  <div class="stat"><span>食べた都道府県</span><strong id="prefTotal">0 / 47</strong></div>
@@ -74,13 +101,17 @@ footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
 </div>
 
 <h2 id="listTitle">登録したもなか</h2>
-<input id="search" placeholder="商品名・店名で検索">
+<input id="search" placeholder="商品名・読み・店名で検索">
 <div class="toolbar">
  <select id="sort" aria-label="並べ替え">
-  <option value="new">登録が新しい順</option>
-  <option value="name">商品名順</option>
+  <option value="created-desc">登録日順（新しい順・降順）</option>
+  <option value="created-asc">登録日順（古い順・昇順）</option>
+  <option value="kana">五十音順（読み）</option>
   <option value="pref">都道府県順</option>
  </select>
+</div>
+<div class="toolbar">
+ <button class="primary" id="shareAll" style="flex:1">🖼 全部のせ画像で投稿</button>
 </div>
 <div id="items"></div>
 
@@ -94,6 +125,32 @@ footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
  </div>
  <p class="hint">写真もバックアップに含まれます。ファイルは個人用の安全な場所に保管してください。</p>
 </div>
+</section>
+<section id="view-counter" role="tabpanel" aria-labelledby="tab-counter" hidden>
+<section class="panel counter" id="jumbo-counter" aria-labelledby="jumboTitle">
+ <h2 id="jumboTitle">🍦 ジャンボ累計カウンター</h2>
+ <div class="counter-grid">
+  <div class="counter-card choco">
+   <h3>🍫 チョコモナカジャンボ</h3>
+   <p class="counter-count"><span id="choco-count">0</span> <small>/ 9,999回</small></p>
+   <div class="counter-actions">
+    <button type="button" class="primary" data-jumbo="choco" data-delta="1">＋1 食べた</button>
+    <button type="button" class="secondary" data-jumbo="choco" data-delta="-1">−1 訂正</button>
+   </div>
+  </div>
+  <div class="counter-card vanilla">
+   <h3>🥛 バニラモナカジャンボ</h3>
+   <p class="counter-count"><span id="vanilla-count">0</span> <small>/ 9,999回</small></p>
+   <div class="counter-actions">
+    <button type="button" class="primary" data-jumbo="vanilla" data-delta="1">＋1 食べた</button>
+    <button type="button" class="secondary" data-jumbo="vanilla" data-delta="-1">−1 訂正</button>
+   </div>
+  </div>
+ </div>
+ <p class="counter-total">合計：<strong><span id="jumbo-total">0</span> 回</strong></p>
+</section>
+<p class="hint">カウントはこの端末に保存されます。バックアップは「もなか図鑑」側から書き出せて、カウンターの数字も含まれます。</p>
+</section>
 <footer>データはこの端末のブラウザ内に保存されます。</footer>
 </main>
 
@@ -103,6 +160,9 @@ footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
 <input id="editId" type="hidden">
 <label for="name">商品名 *</label>
 <input id="name" required maxlength="100" placeholder="例：○○最中">
+<label for="kana">読み（ひらがな）</label>
+<input id="kana" maxlength="100" placeholder="例：まるまるもなか" autocomplete="off">
+<p class="hint">五十音順を正確にするために、商品名の読みをひらがなで入力してください。未入力の場合は商品名で並べ替えます。</p>
 <label for="pref">都道府県 *</label>
 <select id="pref" required></select>
 <label for="shop">店名・メーカー</label>
@@ -124,6 +184,17 @@ footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
 </form>
 </dialog>
 
+<dialog id="shareDialog">
+<h2 id="shareTitle">投稿用画像</h2>
+<img id="sharePreview" alt="投稿用画像のプレビュー">
+<p class="hint">「共有する」からSNSへ投稿できます。うまくいかない場合はダウンロードして投稿してください。画像を長押しして保存もできます。</p>
+<div class="dialog-actions">
+<button type="button" class="secondary" id="shareClose">閉じる</button>
+<button type="button" class="secondary" id="shareDownload">ダウンロード</button>
+<button type="button" class="primary" id="shareNow">共有する</button>
+</div>
+</dialog>
+
 <script>
 const PREFS=[
 "北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県",
@@ -135,9 +206,14 @@ const PREFS=[
 "福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"
 ];
 const KEY="monaka-zukan-v1";
+const JUMBO_KEY="jumboCounters_v1";
+const VIEW_KEY="monaka-zukan-view-v1";
+const PREF_ORDER=new Map(PREFS.map((p,i)=>[p,i+1]));
+const kanaCollator=new Intl.Collator("ja",{numeric:true,sensitivity:"base"});
 let records=[];
 let selectedPref="";
 let photoData="";
+let jumboCounts={choco:0,vanilla:0};
 const $=id=>document.getElementById(id);
 const map=$("map"), editor=$("editor");
 
@@ -155,9 +231,52 @@ function persist(){
 function escapeHTML(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+function prefLabel(pref){
+ // 順番は内部の並べ替えだけに使い、画面には数字を表示しない
+ return pref;
+}
+function normalizeKana(s){
+ // カタカナをひらがなに寄せ、空白を取り除いて五十音順の比較に使う
+ return String(s??"").trim()
+  .replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))
+  .replace(/[\s　・]/g,"");
+}
+function readingKey(r){
+ return normalizeKana(r.kana||r.name);
+}
+function compareKana(a,b){
+ return kanaCollator.compare(readingKey(a),readingKey(b))||
+  kanaCollator.compare(a.name||"",b.name||"");
+}
+function createdTime(r){
+ const t=Date.parse(r.created||r.updated||r.date||"");
+ return Number.isFinite(t)?t:0;
+}
+function clampJumbo(n){
+ n=Number(n);
+ return Number.isFinite(n)?Math.max(0,Math.min(9999,Math.floor(n))):0;
+}
+function loadJumbo(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(JUMBO_KEY));
+  if(saved)jumboCounts={choco:clampJumbo(saved.choco),vanilla:clampJumbo(saved.vanilla)};
+ }catch(e){}
+}
+function renderJumbo(){
+ $("choco-count").textContent=jumboCounts.choco.toLocaleString("ja-JP");
+ $("vanilla-count").textContent=jumboCounts.vanilla.toLocaleString("ja-JP");
+ $("jumbo-total").textContent=(jumboCounts.choco+jumboCounts.vanilla).toLocaleString("ja-JP");
+}
+function changeJumbo(type,delta){
+ if(!(type in jumboCounts))return;
+ jumboCounts[type]=clampJumbo(jumboCounts[type]+delta);
+ try{localStorage.setItem(JUMBO_KEY,JSON.stringify(jumboCounts))}
+ catch(e){alert("カウンターを保存できませんでした。ブラウザの保存容量を確認してください。")}
+ renderJumbo();
+}
 function initPrefs(){
- $("pref").innerHTML=PREFS.map(p=>`<option>${p}</option>`).join("");
- // 初期版は地域順の選択パネル。実際の境界線付き地図ではありません。
+ $("pref").innerHTML=PREFS.map(p=>`<option value="${p}">${p}</option>`).join("");
+ // 北海道から沖縄県までの順に並べた選択パネル。実際の境界線付き地図ではありません。
  map.innerHTML=PREFS.map(p=>`<button class="pref" data-pref="${p}">${p}</button>`).join("");
  map.addEventListener("click",e=>{
   const b=e.target.closest("button[data-pref]");
@@ -174,21 +293,27 @@ function render(){
  });
  $("total").textContent=records.length;
  $("prefTotal").textContent=visited.size+" / 47";
- $("listTitle").textContent=selectedPref?selectedPref+"のもなか":"登録したもなか";
+ $("listTitle").textContent=selectedPref?prefLabel(selectedPref)+"のもなか":"登録したもなか";
  const q=$("search").value.trim().toLowerCase();
+ const qKana=normalizeKana(q);
  let list=records.filter(r=>(!selectedPref||r.pref===selectedPref)&&
-  [r.name,r.shop,r.pref,r.memo].join(" ").toLowerCase().includes(q));
- if($("sort").value==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"ja"));
- else if($("sort").value==="pref")list.sort((a,b)=>a.pref.localeCompare(b.pref,"ja"));
- else list.sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
+  ([r.name,r.kana,r.shop,r.pref,prefLabel(r.pref),r.memo].join(" ").toLowerCase().includes(q)||
+   (qKana&&normalizeKana([r.name,r.kana].join(" ")).includes(qKana))));
+ const sortMode=$("sort").value;
+ if(sortMode==="kana")list.sort(compareKana);
+ else if(sortMode==="pref")list.sort((a,b)=>
+  (PREF_ORDER.get(a.pref)||99)-(PREF_ORDER.get(b.pref)||99)||compareKana(a,b));
+ else if(sortMode==="created-asc")list.sort((a,b)=>createdTime(a)-createdTime(b)||compareKana(a,b));
+ else list.sort((a,b)=>createdTime(b)-createdTime(a)||compareKana(a,b));
  $("items").innerHTML=list.length?list.map(r=>`
  <article class="item">
-  <h3>${escapeHTML(r.name)}</h3>
-  <p>${escapeHTML(r.pref)}${r.shop?" · "+escapeHTML(r.shop):""}</p>
+  <h3>${escapeHTML(r.name)}${r.kana?`<span class="reading">（${escapeHTML(r.kana)}）</span>`:""}</h3>
+  <p>${escapeHTML(prefLabel(r.pref))}${r.shop?" · "+escapeHTML(r.shop):""}</p>
   ${r.photo?`<img src="${r.photo}" alt="${escapeHTML(r.name)}の写真">`:""}
   <p>${r.date?"食べた日："+escapeHTML(r.date):""}${r.price!==""&&r.price!=null?"　価格："+escapeHTML(r.price)+"円":""}</p>
   ${r.memo?`<p>${escapeHTML(r.memo)}</p>`:""}
   <div class="actions">
+   <button class="primary" data-share="${r.id}">画像で投稿</button>
    <button class="secondary" data-edit="${r.id}">編集</button>
    <button class="secondary danger" data-delete="${r.id}">削除</button>
   </div>
@@ -199,6 +324,7 @@ function openEditor(r=null){
  $("editId").value=r?.id||"";
  $("formTitle").textContent=r?"もなかを編集":"もなかを登録";
  $("name").value=r?.name||"";
+ $("kana").value=r?.kana||"";
  $("pref").value=r?.pref||selectedPref||"福島県";
  $("shop").value=r?.shop||"";
  $("date").value=r?.date||new Date().toISOString().slice(0,10);
@@ -210,14 +336,227 @@ function openEditor(r=null){
  $("photo").value="";
  editor.showModal();
 }
+
+// ---- SNS投稿用画像（1商品／全部のせ） ----
+let shareFile=null,shareText="",shareURL="";
+const SHARE_FONT='"Hiragino Sans","Noto Sans JP",sans-serif';
+function rr(ctx,x,y,w,h,r){
+ r=Math.min(r,w/2,h/2);
+ ctx.beginPath();
+ ctx.moveTo(x+r,y);
+ ctx.arcTo(x+w,y,x+w,y+h,r);
+ ctx.arcTo(x+w,y+h,x,y+h,r);
+ ctx.arcTo(x,y+h,x,y,r);
+ ctx.arcTo(x,y,x+w,y,r);
+ ctx.closePath();
+}
+function loadPhoto(src){
+ return new Promise(res=>{
+  if(!src)return res(null);
+  const img=new Image();
+  img.onload=()=>res(img);
+  img.onerror=()=>res(null);
+  img.src=src;
+ });
+}
+function drawPhotoArea(ctx,img,x,y,w,h,r){
+ ctx.save();
+ rr(ctx,x,y,w,h,r);
+ ctx.clip();
+ if(img){
+  const scale=Math.max(w/img.width,h/img.height);
+  const dw=img.width*scale,dh=img.height*scale;
+  ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+ }else{
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);
+  g.addColorStop(0,"#f3e3cb");g.addColorStop(1,"#e8d3b5");
+  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  ctx.fillStyle="#ffffff55";
+  for(let i=0;i<5;i++){
+   ctx.beginPath();
+   ctx.arc(x+w*(0.15+i*0.18),y+h*(i%2?0.25:0.75),Math.min(w,h)*0.09,0,Math.PI*2);
+   ctx.fill();
+  }
+  ctx.font=`${Math.round(Math.min(w,h)*0.36)}px ${SHARE_FONT}`;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("🍡",x+w/2,y+h/2);
+ }
+ ctx.restore();
+ rr(ctx,x,y,w,h,r);
+ ctx.strokeStyle="#e7d8c7";ctx.lineWidth=2;ctx.stroke();
+}
+function truncateText(ctx,text,maxW){
+ text=String(text??"");
+ if(ctx.measureText(text).width<=maxW)return text;
+ while(text&&ctx.measureText(text+"…").width>maxW)text=text.slice(0,-1);
+ return text+"…";
+}
+function wrapText(ctx,text,maxW,maxLines){
+ const lines=[];let line="";
+ for(const ch of String(text??"")){
+  if(line&&ctx.measureText(line+ch).width>maxW){
+   lines.push(line);line=ch;
+   if(lines.length===maxLines)break;
+  }else line+=ch;
+ }
+ if(lines.length<maxLines&&line)lines.push(line);
+ if(lines.length===maxLines){
+  const joined=lines.join("");
+  if(joined.length<String(text??"").length)lines[maxLines-1]=truncateText(ctx,lines[maxLines-1]+"…",maxW);
+ }
+ return lines.length?lines:[""];
+}
+function canvasBlob(canvas){
+ return new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("blob")),"image/png"));
+}
+async function makeSingleImage(r){
+ const canvas=document.createElement("canvas");
+ canvas.width=1080;canvas.height=1350;
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="#fffaf1";ctx.fillRect(0,0,1080,1350);
+ ctx.fillStyle="#634532";ctx.fillRect(0,0,1080,150);
+ ctx.fillStyle="white";ctx.textAlign="left";ctx.textBaseline="middle";
+ ctx.font=`700 54px ${SHARE_FONT}`;
+ ctx.fillText("🍡 もなか図鑑",60,78);
+ ctx.fillStyle="#f0dfcf";ctx.textAlign="right";
+ ctx.font=`400 30px ${SHARE_FONT}`;
+ ctx.fillText("食べ歩き記録",1020,80);
+ const img=await loadPhoto(r.photo);
+ drawPhotoArea(ctx,img,60,190,960,620,28);
+ // 都道府県
+ ctx.font=`700 36px ${SHARE_FONT}`;
+ const prefW=ctx.measureText(r.pref).width+60;
+ ctx.fillStyle="#64876b";rr(ctx,60,848,prefW,64,32);ctx.fill();
+ ctx.fillStyle="white";ctx.textAlign="center";
+ ctx.fillText(r.pref,60+prefW/2,882);
+ // 商品名
+ const nameSize=r.name.length>16?56:r.name.length>11?64:76;
+ ctx.font=`700 ${nameSize}px ${SHARE_FONT}`;
+ ctx.fillStyle="#35291f";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ const lines=wrapText(ctx,r.name,960,2);
+ let y=1005;
+ lines.forEach(line=>{ctx.fillText(line,60,y);y+=nameSize*1.18});
+ // 店名
+ ctx.font=`400 42px ${SHARE_FONT}`;
+ ctx.fillStyle="#66584a";
+ ctx.fillText(truncateText(ctx,"🏪 "+(r.shop||"店名未登録"),960),60,y+18);
+ ctx.strokeStyle="#e7d8c7";ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(60,1248);ctx.lineTo(1020,1248);ctx.stroke();
+ ctx.fillStyle="#96836f";ctx.textAlign="center";
+ ctx.font=`400 30px ${SHARE_FONT}`;
+ ctx.fillText("全国のもなか、食べ歩き記録",540,1302);
+ return canvasBlob(canvas);
+}
+async function makeAllImage(list){
+ const canvas=document.createElement("canvas");
+ canvas.width=1080;canvas.height=1350;
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="#fffaf1";ctx.fillRect(0,0,1080,1350);
+ ctx.fillStyle="#634532";ctx.fillRect(0,0,1080,170);
+ ctx.fillStyle="white";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ ctx.font=`700 52px ${SHARE_FONT}`;
+ ctx.fillText("🍡 もなか図鑑 全部のせ",50,76);
+ ctx.fillStyle="#f0dfcf";
+ ctx.font=`400 34px ${SHARE_FONT}`;
+ const prefCount=new Set(list.map(r=>r.pref)).size;
+ ctx.fillText(`${list.length}商品 ・ ${prefCount}都道府県`,50,130);
+ const areaX=40,areaY=205,areaW=1000,areaH=1065,gap=12;
+ const cols=Math.max(1,Math.ceil(Math.sqrt(list.length*areaW/areaH)));
+ const rows=Math.ceil(list.length/cols);
+ const tileW=(areaW-gap*(cols-1))/cols;
+ const tileH=(areaH-gap*(rows-1))/rows;
+ const photos=await Promise.all(list.map(r=>loadPhoto(r.photo)));
+ list.forEach((r,i)=>{
+  const x=areaX+(i%cols)*(tileW+gap);
+  const y=areaY+Math.floor(i/cols)*(tileH+gap);
+  ctx.fillStyle="white";rr(ctx,x,y,tileW,tileH,16);ctx.fill();
+  ctx.strokeStyle="#e7d8c7";ctx.lineWidth=2;ctx.stroke();
+  const photoH=tileH*(list.length>60?0.42:0.52);
+  drawPhotoArea(ctx,photos[i],x,y,tileW,photoH,16);
+  const pad=Math.max(7,tileW*0.06);
+  const nameSize=Math.max(11,Math.min(34,tileW*0.13));
+  const subSize=Math.max(10,nameSize*0.78);
+  let ty=y+photoH+nameSize+pad*0.7;
+  ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  ctx.font=`700 ${nameSize}px ${SHARE_FONT}`;
+  ctx.fillStyle="#35291f";
+  ctx.fillText(truncateText(ctx,r.name,tileW-pad*2),x+pad,ty);
+  ty+=subSize*1.35;
+  ctx.font=`400 ${subSize}px ${SHARE_FONT}`;
+  ctx.fillStyle="#66584a";
+  ctx.fillText(truncateText(ctx,r.shop||"店名未登録",tileW-pad*2),x+pad,ty);
+  ty+=subSize*1.35;
+  ctx.font=`700 ${subSize}px ${SHARE_FONT}`;
+  ctx.fillStyle="#64876b";
+  ctx.fillText(truncateText(ctx,r.pref,tileW-pad*2),x+pad,ty);
+ });
+ ctx.fillStyle="#96836f";ctx.textAlign="center";
+ ctx.font=`400 28px ${SHARE_FONT}`;
+ ctx.fillText("全国のもなか、食べ歩き記録",540,1322);
+ return canvasBlob(canvas);
+}
+function openSharePreview(blob,filename,text,title){
+ shareFile=new File([blob],filename,{type:"image/png"});
+ shareText=text;
+ if(shareURL)URL.revokeObjectURL(shareURL);
+ shareURL=URL.createObjectURL(blob);
+ $("sharePreview").src=shareURL;
+ $("shareTitle").textContent=title;
+ const dlg=$("shareDialog");
+ if(!dlg.open)dlg.showModal();
+}
+function downloadShareImage(){
+ if(!shareFile)return;
+ const a=document.createElement("a");
+ a.href=shareURL;a.download=shareFile.name;a.click();
+}
+async function shareSingle(r){
+ try{
+  const blob=await makeSingleImage(r);
+  const safe=r.name.replace(/[\\/:*?"<>|]/g,"_");
+  const text=`${r.pref}${r.shop?"｜"+r.shop:""}「${r.name}」 #もなか図鑑`;
+  openSharePreview(blob,`monaka-${safe}.png`,text,"投稿用画像（1商品）");
+ }catch(e){alert("画像を作成できませんでした。")}
+}
+async function shareAll(){
+ if(!records.length){alert("まだ商品が登録されていません。先にもなかを登録してください。");return}
+ try{
+  const list=[...records].sort((a,b)=>
+   (PREF_ORDER.get(a.pref)||99)-(PREF_ORDER.get(b.pref)||99)||compareKana(a,b));
+  const blob=await makeAllImage(list);
+  openSharePreview(blob,"monaka-zukan-all.png",
+   `もなか図鑑 全部のせ（${list.length}商品） #もなか図鑑`,"投稿用画像（全部のせ）");
+ }catch(e){alert("画像を作成できませんでした。")}
+}
+$("shareAll").onclick=shareAll;
+$("shareClose").onclick=()=>$("shareDialog").close();
+$("shareDownload").onclick=downloadShareImage;
+$("shareNow").onclick=async()=>{
+ if(shareFile&&navigator.canShare&&navigator.canShare({files:[shareFile]})){
+  try{
+   await navigator.share({files:[shareFile],title:"もなか図鑑",text:shareText});
+  }catch(e){
+   if(e.name!=="AbortError")downloadShareImage();
+  }
+ }else{
+  downloadShareImage();
+ }
+};
+
+$("jumbo-counter").addEventListener("click",e=>{
+ const b=e.target.closest("[data-jumbo]");
+ if(b)changeJumbo(b.dataset.jumbo,Number(b.dataset.delta));
+});
 $("add").onclick=()=>openEditor();
 $("cancel").onclick=()=>editor.close();
 $("allPrefs").onclick=()=>{selectedPref="";render()};
 $("search").oninput=render;
 $("sort").onchange=render;
 $("items").addEventListener("click",e=>{
+ const sh=e.target.closest("[data-share]");
  const ed=e.target.closest("[data-edit]");
  const del=e.target.closest("[data-delete]");
+ if(sh){const r=records.find(x=>x.id===sh.dataset.share);if(r)shareSingle(r)}
  if(ed){const r=records.find(x=>x.id===ed.dataset.edit);if(r)openEditor(r)}
  if(del){
   const r=records.find(x=>x.id===del.dataset.delete);
@@ -263,7 +602,7 @@ $("form").onsubmit=e=>{
  const duplicate=records.find(r=>r.name.trim().toLowerCase()===name.toLowerCase()&&r.pref===$("pref").value&&r.id!==id);
  if(duplicate&&!confirm("同じ商品名・都道府県の商品が登録済みです。別商品として保存しますか？"))return;
  const old=records.find(r=>r.id===id);
- const record={id,name,pref:$("pref").value,shop:$("shop").value.trim(),
+ const record={id,name,kana:normalizeKana($("kana").value),pref:$("pref").value,shop:$("shop").value.trim(),
   date:$("date").value,price:$("price").value,memo:$("memo").value.trim(),
   photo:photoData,updated:new Date().toISOString(),created:old?.created||new Date().toISOString()};
  const index=records.findIndex(r=>r.id===id);
@@ -271,7 +610,7 @@ $("form").onsubmit=e=>{
  if(persist()){selectedPref=record.pref;editor.close();render()}
 };
 $("export").onclick=()=>{
- const blob=new Blob([JSON.stringify({version:1,records},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({version:2,records,jumboCounters:jumboCounts},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="monaka-zukan-backup.json";a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -284,80 +623,45 @@ $("importFile").onchange=async e=>{
   if(!obj||!Array.isArray(obj.records)||!confirm("現在のデータをバックアップの内容で置き換えますか？"))return;
   if(!obj.records.every(r=>r&&typeof r.name==="string"&&PREFS.includes(r.pref)&&typeof r.id==="string"))throw Error("invalid");
   const previous=records;
+  const previousJumbo=jumboCounts;
   records=obj.records;
-  if(persist()){selectedPref="";render();alert("バックアップを復元しました")}
-  else records=previous;
+  if(obj.jumboCounters&&typeof obj.jumboCounters==="object"){
+   jumboCounts={choco:clampJumbo(obj.jumboCounters.choco),vanilla:clampJumbo(obj.jumboCounters.vanilla)};
+  }
+  if(persist()){
+   try{localStorage.setItem(JUMBO_KEY,JSON.stringify(jumboCounts))}catch(err){}
+   selectedPref="";render();renderJumbo();alert("バックアップを復元しました")
+  }else{records=previous;jumboCounts=previousJumbo}
  }catch(err){alert("バックアップを読み込めません。正しいJSONファイルを選んでください")}
  finally{e.target.value=""}
 };
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }
-initPrefs();load();render();
+
+function showView(view,remember=true){
+ if(view!=="counter")view="zukan";
+ $("view-zukan").hidden=view!=="zukan";
+ $("view-counter").hidden=view!=="counter";
+ document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===view)));
+ document.title=view==="counter"?"ジャンボカウンター | もなか図鑑":"もなか図鑑";
+ if(remember){
+  try{localStorage.setItem(VIEW_KEY,view)}catch(e){}
+  history.replaceState(null,"",view==="counter"?"#counter":"#zukan");
+ }
+}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+ showView(t.dataset.view);
+ window.scrollTo({top:0,behavior:"smooth"});
+}));
+window.addEventListener("hashchange",()=>{
+ if(location.hash==="#counter"||location.hash==="#zukan")showView(location.hash.slice(1),false);
+});
+
+initPrefs();load();loadJumbo();render();renderJumbo();
+showView(location.hash==="#counter"?"counter":location.hash==="#zukan"?"zukan":localStorage.getItem(VIEW_KEY),false);
+
 </script>
 
-<section id="jumbo-counter" style="margin:20px 0;padding:16px;border:1px solid #ddd;border-radius:16px;background:#fff;color:#222;">
-  <h2>🍦 ジャンボ累計カウンター</h2>
-  <p>2種類のジャンボを食べた回数を記録！</p>
-
-  <div style="padding:14px;margin:12px 0;background:#fff0e8;border-radius:12px;">
-    <h3>🍫 チョコモナカジャンボ</h3>
-    <p style="font-size:30px;font-weight:bold;margin:8px 0;">
-      <span id="choco-count">0</span>
-      <small style="font-size:14px;"> / 9,999回</small>
-    </p>
-    <button type="button" onclick="changeJumboCount('choco',1)">＋1 食べた</button>
-    <button type="button" onclick="changeJumboCount('choco',-1)">−1 訂正</button>
-  </div>
-
-  <div style="padding:14px;margin:12px 0;background:#fff8d9;border-radius:12px;">
-    <h3>🥛 バニラモナカジャンボ</h3>
-    <p style="font-size:30px;font-weight:bold;margin:8px 0;">
-      <span id="vanilla-count">0</span>
-      <small style="font-size:14px;"> / 9,999回</small>
-    </p>
-    <button type="button" onclick="changeJumboCount('vanilla',1)">＋1 食べた</button>
-    <button type="button" onclick="changeJumboCount('vanilla',-1)">−1 訂正</button>
-  </div>
-
-  <p>合計：<strong><span id="jumbo-total">0</span> 回</strong></p>
-</section>
-
-<script>
-(function () {
-  const KEY = 'jumboCounters_v1';
-  let counts = { choco: 0, vanilla: 0 };
-
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved) {
-      for (const key of ['choco', 'vanilla']) {
-        const n = Number(saved[key]);
-        if (Number.isFinite(n)) {
-          counts[key] = Math.max(0, Math.min(9999, Math.floor(n)));
-        }
-      }
-    }
-  } catch (_) {}
-
-  window.changeJumboCount = function (type, delta) {
-    if (!(type in counts)) return;
-    counts[type] = Math.max(0, Math.min(9999, counts[type] + delta));
-    localStorage.setItem(KEY, JSON.stringify(counts));
-    render();
-  };
-
-  function render() {
-    document.getElementById('choco-count').textContent =
-      counts.choco.toLocaleString('ja-JP');
-    document.getElementById('vanilla-count').textContent =
-      counts.vanilla.toLocaleString('ja-JP');
-    document.getElementById('jumbo-total').textContent =
-      (counts.choco + counts.vanilla).toLocaleString('ja-JP');
-  }
-
-  render();
-})();
-</script>
 </body>
 </html>
