@@ -1,5 +1,5 @@
 
-const CACHE = "monaka-zukan-v5";
+const CACHE = "monaka-zukan-v6";
 const FILES = [
   "./",
   "./index.html",

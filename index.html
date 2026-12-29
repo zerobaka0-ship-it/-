@@ -66,8 +66,9 @@ dialog::backdrop{background:#24180dcc}
 .counter-total{margin:12px 0 0;font-size:14px}
 @media(max-width:480px){.counter-grid{grid-template-columns:1fr}}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#efe3d3;padding:6px;border-radius:13px;margin-bottom:18px;position:sticky;top:10px;z-index:10;box-shadow:0 2px 10px #6345321f}
-.tab{border:0;background:transparent;padding:11px 6px;border-radius:9px;font-weight:700;color:#6b5847}
+.tab{border:0;background:transparent;padding:11px 6px;border-radius:9px;font-weight:700;color:#6b5847;font-size:14px;line-height:1.35}
 .tab[aria-selected="true"]{background:white;color:var(--brown);box-shadow:0 1px 5px #63453226}
+.tab-sub{display:block;font-size:11px;font-weight:600;color:#96836f;margin-top:2px}
 [hidden]{display:none!important}
 #view-counter .counter{margin-bottom:12px}
 #view-counter .counter-count{font-size:40px}
@@ -84,7 +85,7 @@ footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
 <main>
 <nav class="tabs" role="tablist" aria-label="表示切り替え">
  <button type="button" class="tab" id="tab-zukan" role="tab" aria-selected="true" aria-controls="view-zukan" data-view="zukan">📖 もなか図鑑</button>
- <button type="button" class="tab" id="tab-counter" role="tab" aria-selected="false" aria-controls="view-counter" data-view="counter">🍦 ジャンボカウンター</button>
+ <button type="button" class="tab" id="tab-counter" role="tab" aria-selected="false" aria-controls="view-counter" data-view="counter">🍦 ジャンボカウンター<span class="tab-sub">データバックアップ</span></button>
 </nav>
 <section id="view-zukan" role="tabpanel" aria-labelledby="tab-zukan">
 <div class="stats">
@@ -114,17 +115,6 @@ footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
  <button class="primary" id="shareAll" style="flex:1">🖼 投稿</button>
 </div>
 <div id="items"></div>
-
-<h2>データのバックアップ</h2>
-<div class="panel">
- <p class="hint">機種変更やブラウザのデータ消去に備えて、定期的にバックアップを保存してください。</p>
- <div class="toolbar">
-  <button class="primary" id="export">バックアップを書き出す</button>
-  <button class="secondary" id="importBtn">バックアップを復元</button>
-  <input id="importFile" type="file" accept=".json,application/json" hidden>
- </div>
- <p class="hint">写真もバックアップに含まれます。ファイルは個人用の安全な場所に保管してください。</p>
-</div>
 </section>
 <section id="view-counter" role="tabpanel" aria-labelledby="tab-counter" hidden>
 <section class="panel counter" id="jumbo-counter" aria-labelledby="jumboTitle">
@@ -149,7 +139,16 @@ footer{font-size:11px;color:#88796b;text-align:center;padding:20px}
  </div>
  <p class="counter-total">合計：<strong><span id="jumbo-total">0</span> 回</strong></p>
 </section>
-<p class="hint">カウントはこの端末に保存されます。バックアップは「もなか図鑑」側から書き出せて、カウンターの数字も含まれます。</p>
+<h2>データのバックアップ</h2>
+<div class="panel">
+ <p class="hint">機種変更やブラウザのデータ消去に備えて、定期的にバックアップを保存してください。</p>
+ <div class="toolbar">
+  <button class="primary" id="export">バックアップを書き出す</button>
+  <button class="secondary" id="importBtn">バックアップを復元</button>
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+ </div>
+ <p class="hint">写真とジャンボカウンターの数字もバックアップに含まれます。ファイルは個人用の安全な場所に保管してください。</p>
+</div>
 </section>
 <footer>データはこの端末のブラウザ内に保存されます。</footer>
 </main>
@@ -644,7 +643,7 @@ function showView(view,remember=true){
  $("view-zukan").hidden=view!=="zukan";
  $("view-counter").hidden=view!=="counter";
  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===view)));
- document.title=view==="counter"?"ジャンボカウンター | もなか図鑑":"もなか図鑑";
+ document.title=view==="counter"?"ジャンボカウンター/データバックアップ | もなか図鑑":"もなか図鑑";
  if(remember){
   try{localStorage.setItem(VIEW_KEY,view)}catch(e){}
   history.replaceState(null,"",view==="counter"?"#counter":"#zukan");
